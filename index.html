@@ -53,7 +53,7 @@
             justify-content: center;
             align-items: center;
             z-index: 9999;
-            transition: opacity 0.5s ease;
+            transition: opacity 0.4s ease;
         }
 
         .spinner {
@@ -124,7 +124,9 @@
             cursor: pointer;
             width: 100%;
             box-shadow: 0 4px 15px rgba(0, 210, 255, 0.35);
+            transition: transform 0.15s ease;
         }
+        .btn:hover { transform: translateY(-1px); }
 
         .error-msg { color: var(--danger); font-size: 13px; margin-top: 10px; display: none; }
 
@@ -217,6 +219,7 @@
             color: #fff;
             cursor: pointer;
         }
+        .control-btn:hover { background: rgba(255, 255, 255, 0.16); }
         .control-btn.primary { background: linear-gradient(135deg, #00d2ff, #0055ff); border: none; }
         .control-btn.danger { background: rgba(239, 68, 68, 0.28); border-color: var(--danger); }
 
@@ -332,7 +335,7 @@
 
         @media(max-width: 900px) {
             .main-content { flex-direction: column; }
-            .palette-pane { width: 100%; border-left: none; border-top: 1px solid var(--glass-border); max-height: 250px; }
+            .palette-pane { width: 100%; border-left: none; border-top: 1px solid var(--glass-border); max-height: 260px; }
         }
     </style>
 </head>
@@ -341,13 +344,13 @@
     <div id="loading-screen">
         <div class="spinner"></div>
         <h2 style="font-size: 20px; margin-bottom: 8px;">CCC Bilingual Master CBT</h2>
-        <p style="color: var(--text-muted); font-size: 14px;">Loading 100 Questions from Uploaded Papers...</p>
+        <p style="color: var(--text-muted); font-size: 14px;">Loading 100 Questions...</p>
     </div>
 
     <div id="login-container">
         <div class="login-box glass-card">
             <h1>CCC CBT Portal</h1>
-            <p>100 Bilingual MCQs (English + Hindi) from PYQ Papers (Oct 2025 & SSC Study)</p>
+            <p>100 Bilingual MCQs (English + Hindi) from PYQ Papers</p>
             <form id="login-form" onsubmit="handleLogin(event)">
                 <div class="input-group">
                     <label>Username</label>
@@ -583,8 +586,8 @@
             setTimeout(() => {
                 const loadingScreen = document.getElementById('loading-screen');
                 loadingScreen.style.opacity = '0';
-                setTimeout(() => loadingScreen.style.display = 'none', 400);
-            }, 800);
+                setTimeout(() => { loadingScreen.style.display = 'none'; }, 400);
+            }, 600);
         });
 
         function handleLogin(event) {
@@ -606,7 +609,7 @@
         }
 
         function shuffleArray(array) {
-            let arr = [...array];
+            const arr = [...array];
             for (let i = arr.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -632,8 +635,9 @@
         function buildQuestionPalette() {
             const grid = document.getElementById('palette-grid');
             grid.innerHTML = '';
-            for (let i = 0; i < 100; i++) {
+            for (let i = 0; i < examQuestions.length; i++) {
                 const btn = document.createElement('button');
+                btn.type = 'button';
                 btn.className = 'palette-btn not-visited';
                 btn.id = `palette-btn-${i}`;
                 btn.innerText = i + 1;
@@ -647,8 +651,9 @@
             currentQuestionIndex = index;
             visitedQuestions.add(index);
             const q = examQuestions[index];
+            const total = examQuestions.length;
 
-            document.getElementById('q-number-label').innerText = `Question No. ${index + 1} of 100`;
+            document.getElementById('q-number-label').innerText = `Question No. ${index + 1} of ${total}`;
             document.getElementById('q-source-label').innerText = `Paper: ${q.src}`;
             document.getElementById('question-en-display').innerText = q.en;
             document.getElementById('question-hi-display').innerText = q.hi;
@@ -660,38 +665,51 @@
                 const isChecked = userAnswers[index] === opt;
                 const optDiv = document.createElement('label');
                 optDiv.className = 'option-item';
+
                 const input = document.createElement('input');
                 input.type = 'radio';
                 input.name = 'exam-option';
                 input.checked = isChecked;
-                input.onchange = () => {
+                input.addEventListener('change', () => {
                     userAnswers[index] = opt;
                     updatePaletteVisuals();
-                };
+                });
+
                 const span = document.createElement('span');
-                span.innerText = opt;
+                span.textContent = opt;
+
                 optDiv.appendChild(input);
                 optDiv.appendChild(span);
                 optionsContainer.appendChild(optDiv);
             });
 
             updatePaletteVisuals();
-            document.getElementById('progress-fill').style.width = `${((index + 1) / 100) * 100}%`;
+            document.getElementById('progress-fill').style.width = `${((index + 1) / total) * 100}%`;
         }
 
-        function handlePrevious() { if (currentQuestionIndex > 0) loadQuestion(currentQuestionIndex - 1); }
-        function handleNextOnly() { if (currentQuestionIndex < 99) loadQuestion(currentQuestionIndex + 1); }
-        function handleSaveAndNext() {
-            if (currentQuestionIndex < 99) loadQuestion(currentQuestionIndex + 1);
-            else alert("This is the last question.");
+        function handlePrevious() {
+            if (currentQuestionIndex > 0) loadQuestion(currentQuestionIndex - 1);
         }
+
+        function handleNextOnly() {
+            if (currentQuestionIndex < examQuestions.length - 1) loadQuestion(currentQuestionIndex + 1);
+        }
+
+        function handleSaveAndNext() {
+            if (currentQuestionIndex < examQuestions.length - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            } else {
+                alert("This is the last question. Click 'Submit CBT' when you are ready.");
+            }
+        }
+
         function handleClearResponse() {
             delete userAnswers[currentQuestionIndex];
             loadQuestion(currentQuestionIndex);
         }
 
         function updatePaletteVisuals() {
-            for (let i = 0; i < 100; i++) {
+            for (let i = 0; i < examQuestions.length; i++) {
                 const btn = document.getElementById(`palette-btn-${i}`);
                 if (!btn) continue;
                 btn.className = 'palette-btn';
@@ -704,11 +722,12 @@
         }
 
         function updatePaletteStats() {
+            const total = examQuestions.length;
             const attempted = Object.keys(userAnswers).length;
             document.getElementById('stat-attempted').innerText = attempted;
-            document.getElementById('stat-not-attempted').innerText = 100 - attempted;
+            document.getElementById('stat-not-attempted').innerText = total - attempted;
             document.getElementById('stat-visited').innerText = visitedQuestions.size;
-            document.getElementById('stat-remaining').innerText = 100 - attempted;
+            document.getElementById('stat-remaining').innerText = total - attempted;
         }
 
         function startExamTimer() {
@@ -721,17 +740,26 @@
                 timeRemainingSeconds--;
                 const m = Math.floor(timeRemainingSeconds / 60);
                 const s = timeRemainingSeconds % 60;
-                document.getElementById('timer-display').innerText = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+                document.getElementById('timer-display').innerText =
+                    `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
             }, 1000);
         }
 
         function toggleFullscreen() {
-            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-            else document.exitFullscreen();
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
         }
 
-        function confirmSubmitExam() { document.getElementById('submit-modal').style.display = 'flex'; }
-        function closeSubmitModal() { document.getElementById('submit-modal').style.display = 'none'; }
+        function confirmSubmitExam() {
+            document.getElementById('submit-modal').style.display = 'flex';
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submit-modal').style.display = 'none';
+        }
 
         function executeExamSubmission() {
             if (examSubmitted) return;
@@ -739,7 +767,8 @@
             clearInterval(examTimerInterval);
             closeSubmitModal();
 
-            let attempted = Object.keys(userAnswers).length;
+            const total = examQuestions.length;
+            const attempted = Object.keys(userAnswers).length;
             let correctCount = 0;
             let wrongCount = 0;
 
@@ -750,14 +779,14 @@
                 }
             });
 
-            const percentage = ((correctCount / 100) * 100).toFixed(2);
+            const percentage = ((correctCount / total) * 100).toFixed(2);
             document.getElementById('exam-container').style.display = 'none';
             document.getElementById('result-container').style.display = 'flex';
 
             document.getElementById('res-attempted').innerText = attempted;
             document.getElementById('res-correct').innerText = correctCount;
             document.getElementById('res-wrong').innerText = wrongCount;
-            document.getElementById('res-score').innerText = `${correctCount} / 100`;
+            document.getElementById('res-score').innerText = `${correctCount} / ${total}`;
             document.getElementById('res-percentage').innerText = `${percentage}%`;
 
             const badge = document.getElementById('performance-message-badge');
@@ -770,6 +799,7 @@
 
             const container = document.getElementById('review-cards-container');
             container.innerHTML = '';
+
             examQuestions.forEach((q, idx) => {
                 const userAns = userAnswers[idx];
                 const statusClass = userAns === undefined ? "unattempted-item" : (userAns === q.answer ? "correct-item" : "wrong-item");
@@ -777,14 +807,34 @@
 
                 const card = document.createElement('div');
                 card.className = `review-card ${statusClass}`;
-                card.innerHTML = `
-                    <div class="review-q-text">Q${idx + 1} [${q.src}]: ${q.en} / ${q.hi}</div>
-                    <div class="review-meta">
-                        <span><b>Status:</b> ${statusText}</span>
-                        <span><b>Your Answer:</b> ${userAns !== undefined ? userAns : 'None'}</span>
-                        <span><b>Correct Answer:</b> <span style="color:var(--success);">${q.answer}</span></span>
-                    </div>
-                `;
+
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'review-q-text';
+                titleDiv.textContent = `Q${idx + 1} [${q.src}]: ${q.en} / ${q.hi}`;
+
+                const metaDiv = document.createElement('div');
+                metaDiv.className = 'review-meta';
+
+                const statusSpan = document.createElement('span');
+                statusSpan.innerHTML = `<b>Status:</b> ${statusText}`;
+
+                const userAnsSpan = document.createElement('span');
+                userAnsSpan.appendChild(Object.assign(document.createElement('b'), { textContent: 'Your Answer: ' }));
+                userAnsSpan.appendChild(document.createTextNode(userAns !== undefined ? userAns : 'None'));
+
+                const correctAnsSpan = document.createElement('span');
+                correctAnsSpan.appendChild(Object.assign(document.createElement('b'), { textContent: 'Correct Answer: ' }));
+                const correctVal = document.createElement('span');
+                correctVal.style.color = 'var(--success)';
+                correctVal.textContent = q.answer;
+                correctAnsSpan.appendChild(correctVal);
+
+                metaDiv.appendChild(statusSpan);
+                metaDiv.appendChild(userAnsSpan);
+                metaDiv.appendChild(correctAnsSpan);
+
+                card.appendChild(titleDiv);
+                card.appendChild(metaDiv);
                 container.appendChild(card);
             });
         }
