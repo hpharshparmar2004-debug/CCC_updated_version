@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCC Master CBT Practice Test (100 Bilingual MCQs)</title>
+    <style>
+        :root {
+            --primary-color: #142850;
+            --secondary-color: #27496d;
+            --accent-color: #00d2ff;
+            --bg-gradient: linear-gradient(135deg, #070d19, #0f1c33, #182b4d);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(0, 210, 255, 0.22);
+            --text-color: #ffffff;
+            --text-muted: #cbd5e1;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --visited: #ef4444;
+            --not-visited: #64748b;
+            --attempted: #10b981;
+            --current: #00d2ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #070d19;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        /* Login Screen */
+        #login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+            padding: 20px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 440px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .login-box h1 { font-size: 25px; margin-bottom: 10px; color: #fff; }
+        .login-box p { color: var(--text-muted); margin-bottom: 30px; font-size: 14px; }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 13px; color: var(--text-muted); }
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+        .input-group input:focus { border-color: var(--accent-color); }
+
+        .btn {
+            background: linear-gradient(135deg, #00d2ff, #0055ff);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.35);
+        }
+
+        .error-msg { color: var(--danger); font-size: 13px; margin-top: 10px; display: none; }
+
+        /* Exam Layout */
+        #exam-container { display: none; flex-direction: column; flex: 1; height: 100vh; }
+
+        header {
+            background: rgba(7, 13, 25, 0.92);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-info h2 { font-size: 18px; color: #fff; }
+        .header-info span { font-size: 13px; color: var(--text-muted); }
+
+        .exam-stats-header { display: flex; gap: 15px; align-items: center; }
+
+        .timer-box {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid var(--danger);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 16px;
+            color: #f87171;
+        }
+
+        .progress-bar-container { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.1); }
+        .progress-bar-fill { height: 100%; background: var(--accent-color); width: 0%; transition: width 0.3s ease; }
+
+        .main-content { display: flex; flex: 1; overflow: hidden; }
+
+        .exam-pane { flex: 1; display: flex; flex-direction: column; padding: 20px; overflow-y: auto; }
+
+        .question-card {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .question-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 10px;
+        }
+
+        .question-title { font-size: 15px; font-weight: 600; color: var(--accent-color); }
+
+        .question-text-en { font-size: 17px; line-height: 1.5; margin-bottom: 8px; color: #ffffff; font-weight: 600; }
+        .question-text-hi { font-size: 16px; line-height: 1.5; margin-bottom: 20px; color: #93c5fd; }
+
+        .options-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .option-item:hover { background: rgba(0, 210, 255, 0.12); border-color: var(--accent-color); }
+        .option-item input { margin-right: 12px; accent-color: var(--accent-color); transform: scale(1.2); }
+        .option-item span { font-size: 15px; }
+
+        .exam-controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+        .control-btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            cursor: pointer;
+        }
+        .control-btn.primary { background: linear-gradient(135deg, #00d2ff, #0055ff); border: none; }
+        .control-btn.danger { background: rgba(239, 68, 68, 0.28); border-color: var(--danger); }
+
+        .palette-pane {
+            width: 320px;
+            background: rgba(7, 13, 25, 0.72);
+            border-left: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .palette-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .summary-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .summary-badge span:nth-child(2) { font-size: 16px; font-weight: bold; }
+
+        .palette-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; font-size: 11px; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+        .palette-grid-container {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            margin-bottom: 15px;
+        }
+
+        .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+        .palette-btn {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            border: 1px solid var(--glass-border);
+            background: var(--not-visited);
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .palette-btn.not-visited { background: #64748b; }
+        .palette-btn.visited { background: #ef4444; }
+        .palette-btn.attempted { background: #10b981; }
+        .palette-btn.current { border: 2px solid #ffffff; box-shadow: 0 0 10px var(--accent-color); }
+
+        .submit-exam-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-box {
+            background: #0f1c33; border: 1px solid var(--glass-border);
+            padding: 30px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center;
+        }
+        .modal-actions { display: flex; gap: 15px; margin-top: 20px; }
+        .modal-actions button { flex: 1; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none; color: #fff; }
+        .btn-cancel { background: #475569; }
+        .btn-confirm { background: var(--danger); }
+
+        /* Result */
+        #result-container { display: none; flex-direction: column; flex: 1; padding: 30px; overflow-y: auto; max-width: 1000px; margin: 0 auto; width: 100%; }
+        .result-header { text-align: center; margin-bottom: 30px; }
+        .performance-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-weight: bold; font-size: 14px; margin-top: 10px; }
+        .perf-excellent { background: rgba(16, 185, 129, 0.2); border: 1px solid var(--success); color: var(--success); }
+        .perf-very-good { background: rgba(0, 210, 255, 0.2); border: 1px solid var(--accent-color); color: var(--accent-color); }
+        .perf-good { background: rgba(245, 158, 11, 0.2); border: 1px solid var(--warning); color: var(--warning); }
+        .perf-average { background: rgba(249, 115, 22, 0.2); border: 1px solid #f97316; color: #fb923c; }
+        .perf-needs-improvement { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); color: var(--danger); }
+
+        .score-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .score-card { padding: 18px; text-align: center; }
+        .score-card h4 { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+        .score-card .value { font-size: 24px; font-weight: bold; }
+
+        .review-card { padding: 16px; margin-bottom: 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); }
+        .review-card.correct-item { border-left: 4px solid var(--success); }
+        .review-card.wrong-item { border-left: 4px solid var(--danger); }
+        .review-card.unattempted-item { border-left: 4px solid var(--not-visited); }
+        .review-q-text { font-weight: 600; margin-bottom: 8px; }
+        .review-meta { font-size: 13px; display: flex; flex-direction: column; gap: 4px; color: var(--text-muted); }
+
+        .fullscreen-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;
+        }
+
+        @media(max-width: 900px) {
+            .main-content { flex-direction: column; }
+            .palette-pane { width: 100%; border-left: none; border-top: 1px solid var(--glass-border); max-height: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <h2 style="font-size: 20px; margin-bottom: 8px;">CCC Bilingual Master CBT</h2>
+        <p style="color: var(--text-muted); font-size: 14px;">Loading 100 Questions from Uploaded Papers...</p>
+    </div>
+
+    <div id="login-container">
+        <div class="login-box glass-card">
+            <h1>CCC CBT Portal</h1>
+            <p>100 Bilingual MCQs (English + Hindi) from PYQ Papers (Oct 2025 & SSC Study)</p>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn">Login & Start CBT</button>
+                <div id="login-error" class="error-msg">Invalid Username or Password</div>
+            </form>
+        </div>
+    </div>
+
+    <div id="exam-container">
+        <header>
+            <div class="header-info">
+                <h2 id="candidate-display">Candidate: -</h2>
+                <span>Exam: CCC Master CBT (100 Qs | Bilingual)</span>
+            </div>
+            <div class="exam-stats-header">
+                <button class="fullscreen-btn" onclick="toggleFullscreen()">Fullscreen</button>
+                <div class="timer-box" id="timer-display">90:00</div>
+            </div>
+        </header>
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="main-content">
+            <div class="exam-pane">
+                <div class="question-card glass-card">
+                    <div>
+                        <div class="question-header-row">
+                            <span class="question-title" id="q-number-label">Question No. 1 of 100</span>
+                            <span style="font-size: 12px; color: var(--text-muted);" id="q-source-label">Source: CCC PYQ</span>
+                        </div>
+                        <div class="question-text-en" id="question-en-display">Loading...</div>
+                        <div class="question-text-hi" id="question-hi-display">लोड हो रहा है...</div>
+                        <div class="options-list" id="options-container"></div>
+                    </div>
+                    <div class="exam-controls">
+                        <button class="control-btn" onclick="handlePrevious()">Previous</button>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="control-btn danger" onclick="handleClearResponse()">Clear Response</button>
+                            <button class="control-btn primary" onclick="handleSaveAndNext()">Save & Next</button>
+                        </div>
+                        <button class="control-btn" onclick="handleNextOnly()">Next</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="palette-pane">
+                <div class="palette-summary">
+                    <div class="summary-badge"><span>Attempted</span><span id="stat-attempted" style="color: var(--success);">0</span></div>
+                    <div class="summary-badge"><span>Not Attempted</span><span id="stat-not-attempted" style="color: var(--danger);">100</span></div>
+                    <div class="summary-badge"><span>Visited</span><span id="stat-visited" style="color: var(--warning);">0</span></div>
+                    <div class="summary-badge"><span>Remaining</span><span id="stat-remaining">100</span></div>
+                </div>
+                <div class="palette-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background: #64748b;"></div> Not Visited</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: #ef4444;"></div> Visited</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: #10b981;"></div> Attempted</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: #00d2ff; border: 1px solid #fff;"></div> Current</div>
+                </div>
+                <div class="palette-grid-container">
+                    <div class="palette-grid" id="palette-grid"></div>
+                </div>
+                <button class="submit-exam-btn" onclick="confirmSubmitExam()">Submit CBT</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="submit-modal">
+        <div class="modal-box">
+            <h3>Submit CCC CBT?</h3>
+            <p style="color: var(--text-muted); margin-top: 10px; font-size: 14px;">Are you sure you want to submit? You cannot change answers after submission.</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeSubmitModal()">Cancel</button>
+                <button class="btn-confirm" onclick="executeExamSubmission()">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-container">
+        <div class="result-header">
+            <h1>CCC CBT Result Dashboard</h1>
+            <p style="color: var(--text-muted);">100 Bilingual Questions Assessment</p>
+            <div id="performance-message-badge" class="performance-badge perf-good">Good</div>
+        </div>
+        <div class="score-cards-grid">
+            <div class="score-card glass-card"><h4>Total Questions</h4><div class="value">100</div></div>
+            <div class="score-card glass-card"><h4>Attempted</h4><div class="value" id="res-attempted">0</div></div>
+            <div class="score-card glass-card"><h4>Correct Answers</h4><div class="value" id="res-correct" style="color: var(--success);">0</div></div>
+            <div class="score-card glass-card"><h4>Wrong Answers</h4><div class="value" id="res-wrong" style="color: var(--danger);">0</div></div>
+            <div class="score-card glass-card"><h4>Final Score</h4><div class="value" id="res-score" style="color: var(--accent-color);">0 / 100</div></div>
+            <div class="score-card glass-card"><h4>Percentage</h4><div class="value" id="res-percentage">0%</div></div>
+        </div>
+        <div>
+            <h2 style="font-size: 20px; margin-bottom: 15px; border-bottom: 1px solid var(--glass-border); padding-bottom: 8px;">Complete Answer Review</h2>
+            <div id="review-cards-container"></div>
+        </div>
+    </div>
+
+    <script>
+        // 100 Unique Bilingual Questions Extracted from Uploaded CCC PDFs
+        const MASTER_QUESTIONS_DATABASE = [
+            // --- 14 October 2025 Paper (1-30) ---
+            { src: "14 Oct 2025", en: "Which of the following is an example of hardware?", hi: "निम्नलिखित में से कौन हार्डवेयर का उदाहरण है?", options: ["MS Word", "Mouse", "Windows", "Antivirus"], answer: "Mouse" },
+            { src: "14 Oct 2025", en: "The brain of a computer is?", hi: "कंप्यूटर का मस्तिष्क कहलाता है?", options: ["Monitor", "CPU", "RAM", "Keyboard"], answer: "CPU" },
+            { src: "14 Oct 2025", en: "Operating system is a type of?", hi: "ऑपरेटिंग सिस्टम किस प्रकार का सॉफ़्टवेयर है?", options: ["Application Software", "System Software", "Utility Software", "Custom Software"], answer: "System Software" },
+            { src: "14 Oct 2025", en: "Which key is used to delete text on the right side of the cursor?", hi: "कर्सर के दाईं ओर के टेक्स्ट को हटाने के लिए कौन-सी कुंजी प्रयोग की जाती है?", options: ["Backspace", "Delete", "Shift", "Ctrl"], answer: "Delete" },
+            { src: "14 Oct 2025", en: "LibreOffice Writer file is saved with which extension?", hi: "LibreOffice Writer की फ़ाइल किस एक्सटेंशन में सेव होती है?", options: [".xls", ".odt", ".odp", ".ods"], answer: ".odt" },
+            { src: "14 Oct 2025", en: "Shortcut key for Copy in LibreOffice Writer is?", hi: "LibreOffice Writer में कॉपी करने की शॉर्टकट कुंजी है?", options: ["Ctrl + C", "Ctrl + X", "Ctrl + V", "Ctrl + P"], answer: "Ctrl + C" },
+            { src: "14 Oct 2025", en: "In LibreOffice Calc, rows are identified by?", hi: "LibreOffice Calc में rows को किससे पहचाना जाता है?", options: ["Numbers", "Alphabets", "Symbols", "Colors"], answer: "Numbers" },
+            { src: "14 Oct 2025", en: "Which function is used to find the sum in Calc?", hi: "Calc में योग (Sum) निकालने के लिए कौन-सा फंक्शन प्रयोग होता है?", options: ["ADD()", "SUM()", "TOTAL()", "PLUS()"], answer: "SUM()" },
+            { src: "14 Oct 2025", en: "In LibreOffice Impress, a new slide can be inserted by?", hi: "LibreOffice Impress में नई स्लाइड कैसे जोड़ी जाती है?", options: ["Insert -> Page", "Insert -> Slide", "File -> New", "Format -> Slide"], answer: "Insert -> Slide" },
+            { src: "14 Oct 2025", en: "The full form of WWW is?", hi: "WWW का पूर्ण रूप क्या है?", options: ["World Wide Web", "World Wide Word", "Wide Web World", "Web World Wide"], answer: "World Wide Web" },
+            { src: "14 Oct 2025", en: "URL stands for?", hi: "URL का पूर्ण रूप है?", options: ["Universal Resource Locator", "Uniform Resource Locator", "Unique Resource Link", "User Related Locator"], answer: "Uniform Resource Locator" },
+            { src: "14 Oct 2025", en: "Which of the following is an example of a search engine?", hi: "निम्नलिखित में से कौन सर्च इंजन का उदाहरण है?", options: ["Gmail", "Yahoo", "WhatsApp", "Facebook"], answer: "Yahoo" },
+            { src: "14 Oct 2025", en: "Which protocol is used for email transmission?", hi: "ईमेल ट्रांसमिशन के लिए कौन-सा प्रोटोकॉल प्रयोग होता है?", options: ["FTP", "SMTP", "HTTP", "IP"], answer: "SMTP" },
+            { src: "14 Oct 2025", en: "Which of the following is a social networking site?", hi: "निम्नलिखित में से कौन-सी सोशल नेटवर्किंग साइट है?", options: ["Amazon", "Facebook", "Flipkart", "eBay"], answer: "Facebook" },
+            { src: "14 Oct 2025", en: "What is e-Governance?", hi: "ई-गवर्नेंस क्या है?", options: ["Online shopping", "Online delivery", "Electronic governance", "Computer games"], answer: "Electronic governance" },
+            { src: "14 Oct 2025", en: "Which of the following is a digital payment app?", hi: "निम्नलिखित में से कौन-सा डिजिटल पेमेंट ऐप है?", options: ["Paytm", "VLC", "Photoshop", "Notepad++"], answer: "Paytm" },
+            { src: "14 Oct 2025", en: "UPI stands for?", hi: "UPI का पूर्ण रूप क्या है?", options: ["Unified Payment Interface", "Universal Payment Integration", "User Payment Internet", "Unique Pay Interface"], answer: "Unified Payment Interface" },
+            { src: "14 Oct 2025", en: "Which of the following is NOT a digital financial tool?", hi: "निम्नलिखित में से कौन डिजिटल वित्तीय उपकरण नहीं है?", options: ["BHIM", "Google Pay", "Cash", "PhonePe"], answer: "Cash" },
+            { src: "14 Oct 2025", en: "What is the full form of ATM?", hi: "ATM का पूर्ण रूप क्या है?", options: ["Automated Teller Machine", "Auto Transaction Machine", "Automatic Teller Module", "None of these"], answer: "Automated Teller Machine" },
+            { src: "14 Oct 2025", en: "Which of the following is a type of cyber attack?", hi: "निम्नलिखित में से कौन साइबर हमले का प्रकार है?", options: ["Phishing", "Printing", "Browsing", "Typing"], answer: "Phishing" },
+            { src: "14 Oct 2025", en: "Strong password should contain?", hi: "मजबूत पासवर्ड में क्या शामिल होना चाहिए?", options: ["Only letters", "Letters, numbers, and symbols", "Only numbers", "Only name"], answer: "Letters, numbers, and symbols" },
+            { src: "14 Oct 2025", en: "Antivirus software is used to?", hi: "एंटीवायरस सॉफ्टवेयर का प्रयोग किया जाता है?", options: ["Delete files", "Detect and remove viruses", "Install OS", "Write documents"], answer: "Detect and remove viruses" },
+            { src: "14 Oct 2025", en: "Which of the following is NOT an example of an Operating System?", hi: "निम्नलिखित में से कौन ऑपरेटिंग सिस्टम का उदाहरण नहीं है?", options: ["Linux", "Windows", "MS Excel", "macOS"], answer: "MS Excel" },
+            { src: "14 Oct 2025", en: "File Explorer is used for?", hi: "फ़ाइल एक्सप्लोरर का उपयोग किया जाता है?", options: ["Writing emails", "Managing files and folders", "Editing videos", "Playing games"], answer: "Managing files and folders" },
+            { src: "14 Oct 2025", en: "The smallest unit of data in a computer is?", hi: "कंप्यूटर में डाटा की सबसे छोटी इकाई है?", options: ["Byte", "Bit", "KB", "MB"], answer: "Bit" },
+            { src: "14 Oct 2025", en: "In Calc, which symbol is used before every formula?", hi: "Calc में हर formula के पहले कौन-सा symbol आता है?", options: ["+", "=", "#", "$"], answer: "=" },
+            { src: "14 Oct 2025", en: "The process of starting a computer is called?", hi: "कंप्यूटर को शुरू करने की प्रक्रिया कहलाती है?", options: ["Booting", "Loading", "Saving", "Formatting"], answer: "Booting" },
+            { src: "14 Oct 2025", en: "Cloud storage means?", hi: "क्लाउड स्टोरेज का मतलब है?", options: ["Online data storage", "Local disk storage", "Pen drive", "Hard disk"], answer: "Online data storage" },
+            { src: "14 Oct 2025", en: "Which app is used for online video meetings?", hi: "ऑनलाइन वीडियो मीटिंग के लिए कौन-सा ऐप प्रयोग होता है?", options: ["Zoom", "VLC", "WinRAR", "MS Paint"], answer: "Zoom" },
+            { src: "14 Oct 2025", en: "LibreOffice Calc is similar to?", hi: "LibreOffice Calc किसके समान है?", options: ["MS Word", "MS Excel", "PowerPoint", "Outlook"], answer: "MS Excel" },
+
+            // --- 15 October 2025 Paper (31-65) ---
+            { src: "15 Oct 2025", en: "Which part of the computer controls Input and Output?", hi: "कंप्यूटर में Input और Output को नियंत्रित करने वाला भाग कौन सा है?", options: ["Control Unit", "ALU", "Memory Unit", "Cache"], answer: "Control Unit" },
+            { src: "15 Oct 2025", en: "Multithreading is related to:", hi: "Multithreading किससे संबंधित है?", options: ["Multiple Users", "Multiple Tasks within a Program", "Multiple Computers", "Multiple Printers"], answer: "Multiple Tasks within a Program" },
+            { src: "15 Oct 2025", en: "What is the shortcut key for Find & Replace in Writer?", hi: "LibreOffice Writer में Find & Replace की शॉर्टकट कुंजी क्या है?", options: ["Ctrl + R", "Ctrl + H", "Ctrl + F7", "Ctrl + F9"], answer: "Ctrl + H" },
+            { src: "15 Oct 2025", en: "What is the use of Freeze Panes in Calc?", hi: "LibreOffice Calc में Freeze Panes का उपयोग किसलिए होता है?", options: ["Fix Column/Row", "Lock Cell", "Set Password", "Hide Data"], answer: "Fix Column/Row" },
+            { src: "15 Oct 2025", en: "Where is Custom Animation used in Impress?", hi: "Impress में Custom Animation का प्रयोग कहाँ होता है?", options: ["Change Slide Layout", "Apply Text & Object Effects", "Change Slide Transition", "Create Table"], answer: "Apply Text & Object Effects" },
+            { src: "15 Oct 2025", en: "What is the full form of ISP?", hi: "Internet में ISP का फुल फॉर्म क्या है?", options: ["Internet Service Provider", "Internal System Protocol", "International Service Point", "Integrated Service Program"], answer: "Internet Service Provider" },
+            { src: "15 Oct 2025", en: "What does Draft mean in Gmail?", hi: "Gmail में Draft का क्या अर्थ है?", options: ["Sent Message", "Deleted Message", "Unsent Saved Message", "Spam Mail"], answer: "Unsent Saved Message" },
+            { src: "15 Oct 2025", en: "What is the full form of AEPS?", hi: "AEPS का फुल फॉर्म क्या है?", options: ["Aadhaar Enabled Payment System", "Automated Easy Payment Service", "Aadhaar Electronic Payment Software", "Aadhaar E-Process System"], answer: "Aadhaar Enabled Payment System" },
+            { src: "15 Oct 2025", en: "What is the full form of DoS in Cyber Crime?", hi: "Cyber Crime में DoS का फुल फॉर्म क्या है?", options: ["Denial of Service", "Data on Server", "Disk Operating System", "Direct Online Service"], answer: "Denial of Service" },
+            { src: "15 Oct 2025", en: "What is the use of Chatbot in AI?", hi: "AI में Chatbot का उपयोग किस लिए किया जाता है?", options: ["Data Storage", "Customer Interaction Automation", "Computer Programming", "System Booting"], answer: "Customer Interaction Automation" },
+            { src: "15 Oct 2025", en: "The processing speed of a computer is measured in:", hi: "कंप्यूटर की गति को किससे मापा जाता है?", options: ["Gigahertz (GHz)", "Megabyte (MB)", "Gigabyte (GB)", "Megapixel (MP)"], answer: "Gigahertz (GHz)" },
+            { src: "15 Oct 2025", en: "Batch Operating System is:", hi: "Batch Operating System किस प्रकार का होता है?", options: ["Real Time OS", "Multi User OS", "Single Tasking OS", "Offline Processing OS"], answer: "Offline Processing OS" },
+            { src: "15 Oct 2025", en: "Shortcut key to view Word Count in Writer is:", hi: "LibreOffice Writer में Word Count देखने की शॉर्टकट कुंजी है:", options: ["Ctrl + W", "Ctrl + Shift + C", "Ctrl + F12", "Ctrl + Shift + G"], answer: "Ctrl + Shift + G" },
+            { src: "15 Oct 2025", en: "What is the shortcut key to insert a Cell Comment in Calc?", hi: "Calc में Cell Comment Insert करने की शॉर्टकट कुंजी क्या है?", options: ["Ctrl + Alt + C", "Ctrl + Shift + C", "Alt + C", "Ctrl + C"], answer: "Ctrl + Alt + C" },
+            { src: "15 Oct 2025", en: "What is Handout View in Impress used for?", hi: "Impress में Handout View किसलिए होता है?", options: ["Edit Presentation", "Print Layout View", "Start Slide Show", "Add Animation"], answer: "Print Layout View" },
+            { src: "15 Oct 2025", en: "Who invented the Internet?", hi: "Internet का आविष्कार किसने किया?", options: ["Tim Berners-Lee", "Vint Cerf & Robert Kahn", "Bill Gates", "Steve Jobs"], answer: "Vint Cerf & Robert Kahn" },
+            { src: "15 Oct 2025", en: "What is the full form of RTGS?", hi: "RTGS का फुल फॉर्म क्या है?", options: ["Real Time Gross Settlement", "Real Transfer General System", "Rapid Transfer Gateway System", "Real Transaction General Service"], answer: "Real Time Gross Settlement" },
+            { src: "15 Oct 2025", en: "What does Encryption mean in Cyber Security?", hi: "Cyber Security में Encryption का मतलब क्या है?", options: ["Hide Data", "Convert Data into Secure Code", "Delete Data", "Backup Data"], answer: "Convert Data into Secure Code" },
+            { src: "15 Oct 2025", en: "What is the base of Deep Learning in AI?", hi: "AI में Deep Learning का आधार क्या है?", options: ["Neural Networks", "Data Tables", "Simple Programs", "Spreadsheets"], answer: "Neural Networks" },
+            { src: "15 Oct 2025", en: "Which is an example of Secondary Storage Device?", hi: "Secondary Storage Device का उदाहरण कौन सा है?", options: ["RAM", "Hard Disk", "Cache", "Register"], answer: "Hard Disk" },
+            { src: "15 Oct 2025", en: "Which was the first GUI-based Operating System?", hi: "GUI आधारित पहला Operating System कौन सा था?", options: ["UNIX", "Windows 95", "Mac OS", "MS-DOS"], answer: "Mac OS" },
+            { src: "15 Oct 2025", en: "What is the shortcut key to insert Page Break in Writer?", hi: "LibreOffice Writer में Page Break डालने की शॉर्टकट कुंजी क्या है?", options: ["Ctrl + Enter", "Ctrl + Shift + Enter", "Alt + Enter", "Shift + Enter"], answer: "Ctrl + Enter" },
+            { src: "15 Oct 2025", en: "What is the use of MAX function in Calc?", hi: "Calc में Maximum Function का प्रयोग किसके लिए होता है?", options: ["Minimum Value", "Highest Value", "Average Value", "Sum"], answer: "Highest Value" },
+            { src: "15 Oct 2025", en: "What is the shortcut key to End Slide Show in Impress?", hi: "Impress में Slide Show को End करने की शॉर्टकट कुंजी क्या है?", options: ["Esc", "End", "Ctrl + Q", "Shift + Esc"], answer: "Esc" },
+            { src: "15 Oct 2025", en: "What does 'https' mean in URL?", hi: "URL में 'https' का क्या अर्थ है?", options: ["Hyper Transfer Text Standard", "Hyper Text Transfer Secure", "Hyperlink Text Secure", "High Transfer Protocol System"], answer: "Hyper Text Transfer Secure" },
+            { src: "15 Oct 2025", en: "WhatsApp is an example of:", hi: "WhatsApp किस प्रकार की Application है?", options: ["Social Media App", "Messaging App", "Video Sharing App", "Search Engine"], answer: "Messaging App" },
+            { src: "15 Oct 2025", en: "What is the full form of NPCI?", hi: "NPCI का पूरा नाम क्या है?", options: ["National Payment Corporation of India", "National Pay Card India", "New Payment Control of India", "National Processing Center of India"], answer: "National Payment Corporation of India" },
+            { src: "15 Oct 2025", en: "What is the use of CAPTCHA in Cyber Security?", hi: "Cyber Security में CAPTCHA का उपयोग किसलिए होता है?", options: ["Detect Virus", "Distinguish Human from Bot", "Reset Password", "Backup Data"], answer: "Distinguish Human from Bot" },
+            { src: "15 Oct 2025", en: "What is Speech Recognition used for in AI?", hi: "AI में Speech Recognition किस काम आता है?", options: ["Text Formatting", "Understanding Human Voice", "Computer Programming", "Image Creation"], answer: "Understanding Human Voice" },
+            { src: "15 Oct 2025", en: "What is the smallest fastest memory unit in a computer?", hi: "Computer के सबसे छोटे तेज़ Memory Unit को क्या कहते हैं?", options: ["RAM", "Cache", "Register", "Hard Disk"], answer: "Register" },
+            { src: "15 Oct 2025", en: "What type of Operating System is Linux?", hi: "Linux किस प्रकार का Operating System है?", options: ["Proprietary", "Open Source", "Paid Only", "Mobile Only"], answer: "Open Source" },
+            { src: "15 Oct 2025", en: "What is the shortcut key for Superscript in Writer?", hi: "LibreOffice Writer में Superscript का शॉर्टकट क्या है?", options: ["Ctrl + =", "Ctrl + Shift + P", "Ctrl + Shift + +", "Alt + P"], answer: "Ctrl + Shift + P" },
+            { src: "15 Oct 2025", en: "What is the main function of a Modem?", hi: "Modem का मुख्य कार्य क्या है?", options: ["Encrypt Data", "Convert Digital to Analog Signal", "Detect Virus", "Take Backup"], answer: "Convert Digital to Analog Signal" },
+            { src: "15 Oct 2025", en: "Why is Two-Factor Authentication used in Cyber Security?", hi: "Cyber Security में Two-Factor Authentication का उपयोग क्यों किया जाता है?", options: ["Fast Login", "Provide Extra Security Layer", "Compress Data", "Share File"], answer: "Provide Extra Security Layer" },
+            { src: "15 Oct 2025", en: "What is the use of Turing Test in AI?", hi: "AI में Turing Test का उपयोग किस लिए किया जाता है?", options: ["Measure Computer Memory", "Check Computer Speed", "Measure Machine Intelligence", "Computer Programming"], answer: "Measure Machine Intelligence" },
+
+            // --- 13 October 2025 Paper (66-85) ---
+            { src: "13 Oct 2025", en: "Which memory is volatile in nature?", hi: "कौन-सी मेमोरी अस्थायी (volatile) होती है?", options: ["ROM", "Hard Disk", "RAM", "Pen Drive"], answer: "RAM" },
+            { src: "13 Oct 2025", en: "In LibreOffice Writer, which menu contains the 'Find & Replace' option?", hi: "LibreOffice Writer में 'Find & Replace' विकल्प किस मेनू में होता है?", options: ["Format", "Edit", "Tools", "Insert"], answer: "Edit" },
+            { src: "13 Oct 2025", en: "Shortcut key to insert a new slide in LibreOffice Impress is?", hi: "LibreOffice Impress में नई स्लाइड खोलने की शॉर्टकट कुंजी क्या है?", options: ["Ctrl + M", "Ctrl + N", "Ctrl + O", "Ctrl + P"], answer: "Ctrl + M" },
+            { src: "13 Oct 2025", en: "The taskbar is located at?", hi: "Taskbar कहाँ स्थित होती है?", options: ["Top of the screen", "Bottom of the screen", "Center of the screen", "Left side of the screen"], answer: "Bottom of the screen" },
+            { src: "13 Oct 2025", en: "The shortcut key for cut operation is?", hi: "कट करने की शॉर्टकट कुंजी क्या है?", options: ["Ctrl + X", "Ctrl + C", "Ctrl + V", "Ctrl + Z"], answer: "Ctrl + X" },
+            { src: "13 Oct 2025", en: "What is the function of the 'Format Painter' in Writer?", hi: "Writer में 'Format Painter' का क्या कार्य है?", options: ["Copy text", "Copy formatting", "Insert image", "Change font"], answer: "Copy formatting" },
+            { src: "13 Oct 2025", en: "Which function is used to calculate average in LibreOffice Calc?", hi: "LibreOffice Calc में औसत निकालने के लिए कौन-सा फ़ंक्शन प्रयोग किया जाता है?", options: ["COUNT()", "MAX()", "AVERAGE()", "SUM()"], answer: "AVERAGE()" },
+            { src: "13 Oct 2025", en: "IP address is used to identify?", hi: "IP Address का उपयोग किसे पहचानने के लिए किया जाता है?", options: ["A device on a network", "Website name", "Web browser", "Email ID"], answer: "A device on a network" },
+            { src: "13 Oct 2025", en: "Which key combination is used to undo the last action?", hi: "पिछली क्रिया को पूर्ववत करने के लिए कौन-सी कुंजी संयोजन प्रयोग होती है?", options: ["Ctrl + C", "Ctrl + Z", "Ctrl + X", "Ctrl + Y"], answer: "Ctrl + Z" },
+            { src: "13 Oct 2025", en: "In spreadsheet, a group of cells is called?", hi: "Spreadsheet में कोशिकाओं (cells) के समूह को क्या कहा जाता है?", options: ["Table", "Range", "Function", "Block"], answer: "Range" },
+            { src: "13 Oct 2025", en: "Which of the following is NOT a web browser?", hi: "निम्नलिखित में से कौन-सा वेब ब्राउज़र नहीं है?", options: ["Edge", "Opera", "Chrome", "Outlook"], answer: "Outlook" },
+            { src: "13 Oct 2025", en: "The process of copying files to the internet server is called?", hi: "फाइलों को इंटरनेट सर्वर पर अपलोड करने की प्रक्रिया क्या कहलाती है?", options: ["Downloading", "Uploading", "Sharing", "Browsing"], answer: "Uploading" },
+            { src: "13 Oct 2025", en: "The main page of a website is known as?", hi: "किसी वेबसाइट के मुख्य पृष्ठ को क्या कहा जाता है?", options: ["Login Page", "Homepage", "Index Page", "Front Page"], answer: "Homepage" },
+            { src: "13 Oct 2025", en: "Which key combination is used to redo an action?", hi: "किसी क्रिया को फिर से करने के लिए कौन-सी कुंजी प्रयोग होती है?", options: ["Ctrl + Z", "Ctrl + Y", "Ctrl + X", "Ctrl + V"], answer: "Ctrl + Y" },
+            { src: "13 Oct 2025", en: "Which of the following is an AI-based voice assistant?", hi: "निम्नलिखित में से कौन-सा एक AI आधारित वॉयस असिस्टेंट है?", options: ["Alexa", "VLC", "Notepad", "Paint"], answer: "Alexa" },
+            { src: "13 Oct 2025", en: "What does spam mean in email?", hi: "ईमेल में स्पैम का क्या अर्थ है?", options: ["Junk or unwanted mails", "Important mails", "Secure mails", "Sent mails"], answer: "Junk or unwanted mails" },
+            { src: "13 Oct 2025", en: "Which function key is used to refresh a web page?", hi: "वेब पेज को रिफ्रेश करने के लिए कौन-सी फंक्शन कुंजी प्रयोग होती है?", options: ["F2", "F5", "F8", "F12"], answer: "F5" },
+            { src: "13 Oct 2025", en: "Which of the following is an antivirus software?", hi: "निम्नलिखित में से कौन-सा एक एंटीवायरस सॉफ्टवेयर है?", options: ["Avast", "Google", "Firefox", "Chrome"], answer: "Avast" },
+            { src: "13 Oct 2025", en: "Which of these is a government e-governance portal?", hi: "इनमें से कौन-सा सरकारी ई-गवर्नेंस पोर्टल है?", options: ["UMANG", "Facebook", "Instagram", "Twitter"], answer: "UMANG" },
+            { src: "13 Oct 2025", en: "'Machine Learning' is related to?", hi: "'Machine Learning' किससे संबंधित है?", options: ["Manual typing", "Artificial Intelligence", "Digital Payment", "Social Media"], answer: "Artificial Intelligence" },
+
+            // --- SSC Study CCC Practice Test (86-100) ---
+            { src: "CCC101", en: "What are the different features of Big Data Analytics?", hi: "बिग डाटा एनालिटिक्स की विभिन्न विशेषताएं क्या हैं?", options: ["Open - Source", "Scalability", "Data Recovery", "All of the above"], answer: "All of the above" },
+            { src: "CCC101", en: "To go to the previous tab in the dialog box of Windows:", hi: "विंडोज़ के डायलॉग बॉक्स में पिछले टैब पर जाने के लिए:", options: ["Ctrl + Shift + Tab", "Shift + Tab", "Alt + Tab", "Ctrl + Tab"], answer: "Ctrl + Shift + Tab" },
+            { src: "CCC101", en: "To change the size of desktop icons in Windows operating system:", hi: "विंडोज ऑपरेटिंग सिस्टम में डेस्कटॉप आइकॉन की साइज बदलने के लिए:", options: ["Shift + Mouse scroll wheel", "Ctrl + Mouse scroll wheel", "Alt + Mouse scroll wheel", "Alt + Shift + Mouse scroll wheel"], answer: "Ctrl + Mouse scroll wheel" },
+            { src: "CCC101", en: "Windows + E shortcut is used for in Windows OS:", hi: "विंडोज़ ऑपरेटिंग सिस्टम में Windows + E शॉर्टकट का उपयोग होता है:", options: ["Search computer", "Open File Explorer / My Computer", "Restore minimized window", "Search file or folder"], answer: "Open File Explorer / My Computer" },
+            { src: "CCC101", en: "What is the meaning of Wi-Fi?", hi: "वाईफाई का अर्थ क्या है?", options: ["Wireless Fidelity", "Wireless Final", "Wireless Function", "Windows Function"], answer: "Wireless Fidelity" },
+            { src: "CCC101", en: "What is a Firewall?", hi: "निम्न में से फ़ायरवॉल क्या होता है?", options: ["Hardware", "Software", "Combination of Hardware and Software", "None of these"], answer: "Combination of Hardware and Software" },
+            { src: "CCC101", en: "File extension of Calc in LibreOffice is:", hi: "लिब्रा ऑफिस Calc में फाइल एक्सटेंशन है?", options: [".doc", ".ods", ".odp", ".xls"], answer: ".ods" },
+            { src: "CCC101", en: "What will be the result of LibreOffice Calc formula =COUNT(B1:B3) where B1=5, B2=4, B3=6?", hi: "LibreOffice Calc फार्मूला =COUNT(B1:B3) का परिणाम क्या होगा जहाँ B1=5, B2=4, B3=6 है?", options: ["15", "16", "3", "4"], answer: "3" },
+            { src: "CCC101", en: "Which domain sign is used for non-business and non-educational organizations?", hi: "जो न ही व्यावसायिक और न ही शैक्षणिक संस्थाओं की श्रेणी में आते हैं, उनके लिए कौन-सा डोमेन संकेत है?", options: [".com", ".org", ".gov", ".edu"], answer: ".org" },
+            { src: "CCC101", en: "What is the size of a MAC Address?", hi: "MAC एड्रेस का आकार कितना होता है?", options: ["12 Hex Digits", "6 Bytes", "48 Bits", "All of the above"], answer: "All of the above" },
+            { src: "CCC101", en: "Which HTML tag defines the title of a web page?", hi: "निम्नलिखित में से कौन-सा HTML टैग टाइटल को परिभाषित करता है?", options: ["<meta>", "<title>", "<head>", "None of these"], answer: "<title>" },
+            { src: "CCC101", en: "Which is the world's first general-purpose electronic digital computer?", hi: "दुनिया का पहला सामान्य उद्देश्य इलेक्ट्रॉनिक डिजिटल कंप्यूटर कौन सा है?", options: ["UNIVAC", "EDVAC", "ENIAC", "All"], answer: "ENIAC" },
+            { src: "CCC101", en: "What is the full form of TDS?", hi: "TDS का पूरा नाम क्या है?", options: ["Time Deposit Scheme", "Total Deposit Scheme", "Tax Deducted at Source", "None of these"], answer: "Tax Deducted at Source" },
+            { src: "CCC101", en: "How many languages does the UMANG app support?", hi: "UMANG ऐप कितनी भाषाओं का समर्थन करता है?", options: ["10", "11", "12", "13"], answer: "13" },
+            { src: "CCC101", en: "What is the full form of RPA?", hi: "RPA का पूर्ण रूप क्या है?", options: ["Robot Process Automation", "Robotic Process Automation", "Robot Procedure Automation", "None of these"], answer: "Robotic Process Automation" }
+        ];
+
+        const VALID_USERS = {
+            "ccc": "100",
+            "admin": "ccc2026"
+        };
+
+        let loggedInUser = null;
+        let examQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let visitedQuestions = new Set();
+        let examTimerInterval = null;
+        let timeRemainingSeconds = 90 * 60; // 90 minutes standard CCC exam
+        let examSubmitted = false;
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loading-screen');
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => loadingScreen.style.display = 'none', 400);
+            }, 800);
+        });
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const userField = document.getElementById('username').value.trim();
+            const passField = document.getElementById('password').value;
+            const errorMsg = document.getElementById('login-error');
+
+            if (VALID_USERS[userField] && VALID_USERS[userField] === passField) {
+                loggedInUser = userField;
+                errorMsg.style.display = 'none';
+                initializeExamSession();
+                document.getElementById('login-container').style.display = 'none';
+                document.getElementById('exam-container').style.display = 'flex';
+                startExamTimer();
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function initializeExamSession() {
+            const shuffledMaster = shuffleArray(MASTER_QUESTIONS_DATABASE);
+            examQuestions = shuffledMaster.map(q => ({
+                src: q.src,
+                en: q.en,
+                hi: q.hi,
+                options: shuffleArray(q.options),
+                answer: q.answer
+            }));
+
+            document.getElementById('candidate-display').innerText = `Candidate: ${loggedInUser.toUpperCase()}`;
+            buildQuestionPalette();
+            loadQuestion(0);
+        }
+
+        function buildQuestionPalette() {
+            const grid = document.getElementById('palette-grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 100; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'palette-btn not-visited';
+                btn.id = `palette-btn-${i}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => loadQuestion(i);
+                grid.appendChild(btn);
+            }
+            updatePaletteStats();
+        }
+
+        function loadQuestion(index) {
+            currentQuestionIndex = index;
+            visitedQuestions.add(index);
+            const q = examQuestions[index];
+
+            document.getElementById('q-number-label').innerText = `Question No. ${index + 1} of 100`;
+            document.getElementById('q-source-label').innerText = `Paper: ${q.src}`;
+            document.getElementById('question-en-display').innerText = q.en;
+            document.getElementById('question-hi-display').innerText = q.hi;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const isChecked = userAnswers[index] === opt;
+                const optDiv = document.createElement('label');
+                optDiv.className = 'option-item';
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'exam-option';
+                input.checked = isChecked;
+                input.onchange = () => {
+                    userAnswers[index] = opt;
+                    updatePaletteVisuals();
+                };
+                const span = document.createElement('span');
+                span.innerText = opt;
+                optDiv.appendChild(input);
+                optDiv.appendChild(span);
+                optionsContainer.appendChild(optDiv);
+            });
+
+            updatePaletteVisuals();
+            document.getElementById('progress-fill').style.width = `${((index + 1) / 100) * 100}%`;
+        }
+
+        function handlePrevious() { if (currentQuestionIndex > 0) loadQuestion(currentQuestionIndex - 1); }
+        function handleNextOnly() { if (currentQuestionIndex < 99) loadQuestion(currentQuestionIndex + 1); }
+        function handleSaveAndNext() {
+            if (currentQuestionIndex < 99) loadQuestion(currentQuestionIndex + 1);
+            else alert("This is the last question.");
+        }
+        function handleClearResponse() {
+            delete userAnswers[currentQuestionIndex];
+            loadQuestion(currentQuestionIndex);
+        }
+
+        function updatePaletteVisuals() {
+            for (let i = 0; i < 100; i++) {
+                const btn = document.getElementById(`palette-btn-${i}`);
+                if (!btn) continue;
+                btn.className = 'palette-btn';
+                if (i === currentQuestionIndex) btn.classList.add('current');
+                if (userAnswers[i] !== undefined) btn.classList.add('attempted');
+                else if (visitedQuestions.has(i)) btn.classList.add('visited');
+                else btn.classList.add('not-visited');
+            }
+            updatePaletteStats();
+        }
+
+        function updatePaletteStats() {
+            const attempted = Object.keys(userAnswers).length;
+            document.getElementById('stat-attempted').innerText = attempted;
+            document.getElementById('stat-not-attempted').innerText = 100 - attempted;
+            document.getElementById('stat-visited').innerText = visitedQuestions.size;
+            document.getElementById('stat-remaining').innerText = 100 - attempted;
+        }
+
+        function startExamTimer() {
+            examTimerInterval = setInterval(() => {
+                if (timeRemainingSeconds <= 0) {
+                    clearInterval(examTimerInterval);
+                    executeExamSubmission();
+                    return;
+                }
+                timeRemainingSeconds--;
+                const m = Math.floor(timeRemainingSeconds / 60);
+                const s = timeRemainingSeconds % 60;
+                document.getElementById('timer-display').innerText = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+            }, 1000);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+            else document.exitFullscreen();
+        }
+
+        function confirmSubmitExam() { document.getElementById('submit-modal').style.display = 'flex'; }
+        function closeSubmitModal() { document.getElementById('submit-modal').style.display = 'none'; }
+
+        function executeExamSubmission() {
+            if (examSubmitted) return;
+            examSubmitted = true;
+            clearInterval(examTimerInterval);
+            closeSubmitModal();
+
+            let attempted = Object.keys(userAnswers).length;
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            examQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] !== undefined) {
+                    if (userAnswers[idx] === q.answer) correctCount++;
+                    else wrongCount++;
+                }
+            });
+
+            const percentage = ((correctCount / 100) * 100).toFixed(2);
+            document.getElementById('exam-container').style.display = 'none';
+            document.getElementById('result-container').style.display = 'flex';
+
+            document.getElementById('res-attempted').innerText = attempted;
+            document.getElementById('res-correct').innerText = correctCount;
+            document.getElementById('res-wrong').innerText = wrongCount;
+            document.getElementById('res-score').innerText = `${correctCount} / 100`;
+            document.getElementById('res-percentage').innerText = `${percentage}%`;
+
+            const badge = document.getElementById('performance-message-badge');
+            const p = parseFloat(percentage);
+            if (p >= 85) { badge.innerText = "Grade S / Excellent (85%+)"; badge.className = "performance-badge perf-excellent"; }
+            else if (p >= 75) { badge.innerText = "Grade A / Very Good (75-84%)"; badge.className = "performance-badge perf-very-good"; }
+            else if (p >= 65) { badge.innerText = "Grade B / Good (65-74%)"; badge.className = "performance-badge perf-good"; }
+            else if (p >= 50) { badge.innerText = "Grade C / D (Pass: 50-64%)"; badge.className = "performance-badge perf-average"; }
+            else { badge.innerText = "Needs Improvement (<50%)"; badge.className = "performance-badge perf-needs-improvement"; }
+
+            const container = document.getElementById('review-cards-container');
+            container.innerHTML = '';
+            examQuestions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const statusClass = userAns === undefined ? "unattempted-item" : (userAns === q.answer ? "correct-item" : "wrong-item");
+                const statusText = userAns === undefined ? "Not Attempted" : (userAns === q.answer ? "Correct" : "Wrong");
+
+                const card = document.createElement('div');
+                card.className = `review-card ${statusClass}`;
+                card.innerHTML = `
+                    <div class="review-q-text">Q${idx + 1} [${q.src}]: ${q.en} / ${q.hi}</div>
+                    <div class="review-meta">
+                        <span><b>Status:</b> ${statusText}</span>
+                        <span><b>Your Answer:</b> ${userAns !== undefined ? userAns : 'None'}</span>
+                        <span><b>Correct Answer:</b> <span style="color:var(--success);">${q.answer}</span></span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
